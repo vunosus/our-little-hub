@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V&M Little Spot</title>
+    <!-- Importing the Gochi Hand font from Google Fonts -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+    <!-- Linking External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient Background Hearts -->
+    <div class="heart-container" id="heartContainer"></div>
+
+    <!-- Phase 1: Clean Landing Frame Layout -->
+    <div class="landing-screen" id="landingScreen">
+        <div class="content-container">
+            <h1><span class="letter-v">V</span>&<span class="letter-m">M</span> little spot</h1>
+            <p>Welcome to our little hangout where we can; photobooth, game, and write letters!</p>
+            <button class="activity-btn" id="activityBtn">click for some activities hehe</button>
+        </div>
+    </div>
+
+    <!-- Phase 2: Upgraded Polaroid-Style Activity Menu -->
+    <div class="activity-menu" id="activityMenu">
+        <button class="back-btn" id="backToLandingBtn">← Back</button>
+        <div class="menu-title">✨ What are we doing today? ✨</div>
+        <div class="cards-wrapper">
+            <div class="menu-panel panel-photobooth" id="goToPhotobooth">
+                <div class="panel-emoji">📸</div>
+                <div class="panel-title">Photobooth</div>
+            </div>
+            <div class="menu-panel panel-game" id="goToGame">
+                <div class="panel-emoji">🎮</div>
+                <div class="panel-title">Game Time</div>
+            </div>
+            <div class="menu-panel panel-letters" id="goToLetters">
+                <div class="panel-emoji">💌</div>
+                <div class="panel-title">Write Letters</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phase 3: The Photobooth Area -->
+    <div class="photobooth-screen" id="photoboothScreen">
+        <button class="back-btn" id="backToMenuBtn">← Back to Menu</button>
+        
+        <div class="booth-title">Let's take a picture together hehe</div>
+
+        <div class="booth-container">
+            <!-- Left Side: Live Feed View -->
+            <div class="booth-left">
+                <div class="video-wrapper">
+                    <video id="webcam" autoplay playsinline></video>
+                    <div class="countdown-overlay" id="countdownOverlay">3</div>
+                </div>
+                <button class="snap-btn" id="startCaptureBtn">📸 Snap Strip</button>
+            </div>
+
+            <!-- Right Side: Background Selector -->
+            <div class="booth-right">
+                <div class="control-label">Choose Strip Theme:</div>
+                <div class="gradient-options">
+                    <label class="grad-card active" data-grad="black-red">
+                        <input type="radio" name="gradientSelect" value="black-red" checked hidden>
+                        <div class="grad-preview preview-black-red"></div>
+                        <span>Black & Red</span>
+                    </label>
+                    <label class="grad-card" data-grad="pink-yellow">
+                        <input type="radio" name="gradientSelect" value="pink-yellow" hidden>
+                        <div class="grad-preview preview-pink-yellow"></div>
+                        <span>Pink & Yellow</span>
+                    </label>
+                    <label class="grad-card" data-grad="blue-green">
+                        <input type="radio" name="gradientSelect" value="blue-green" hidden>
+                        <div class="grad-preview preview-blue-green"></div>
+                        <span>Blue & Green</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden element used for compiling final graphic images -->
+    <canvas id="processingCanvas" width="600" height="800" style="display:none;"></canvas>
+
+    <!-- Linking External JavaScript -->
+    <script src="script.js"></script>
+    <style>
+    * {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    font-family: 'Gochi Hand', cursive, sans-serif;
+    overflow: hidden; /* Keeps the hearts contained */
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+}
+
+/* ---------------------------------- */
+/* Landing Screen Content Setup       */
+/* ---------------------------------- */
+.landing-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.5s ease-in-out, visibility 0.5s;
+    z-index: 10;
+}
+.content-container {
+    max-width: 650px;
+    padding-left: 10%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+h1 {
+    font-size: 5rem;
+    margin: 0 0 10px 0;
+    line-height: 1.1;
+    color: #333333;
+}
+.letter-v {
+    color: #ffeb3b; /* Vibrant Yellow */
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+}
+.letter-m {
+    color: #ff4081; /* Vibrant Pink */
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+}
+p {
+    font-size: 2.2rem;
+    margin: 0 0 30px 0;
+    color: #555555;
+    line-height: 1.3;
+}
+.activity-btn {
+    font-family: 'Roboto', cursive, sans-serif;
+    font-size: 1.8rem;
+    color: #333333;
+    background-color: #ffffff;
+    padding: 12px 28px;
+    border: 3px dashed #ff4081;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+.activity-btn:hover {
+    transform: scale(1.05) rotate(-2deg);
+    background-color: #fffde7;
+    border-color: #ffeb3b;
+    box-shadow: 0 6px 15px rgba(255, 64, 129, 0.2);
+}
+.activity-btn:active {
+    transform: scale(0.98);
+}
+
+/* ---------------------------------- */
+/* Dynamic Activity Menu Layout       */
+/* ---------------------------------- */
+.activity-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease-in-out, visibility 0.5s;
+    z-index: 20;
+    background: linear-gradient(135deg, #FFD1DC 0%, #FDFD96 100%);
+    padding: 40px;
+}
+.activity-menu.show {
+    opacity: 1;
+    visibility: visible;
+}
+.landing-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Cute Back Button Style */
+.back-btn {
+    position: absolute;
+    top: 30px;
+    left: 40px;
+    font-family: 'Gochi Hand', cursive, sans-serif;
+    font-size: 1.6rem;
+    color: #555555;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 5px 10px;
+}
+.back-btn:hover {
+    color: #ff4081;
+    transform: translateX(-5px) scale(1.05);
+}
+
+.menu-title {
+    font-size: 3.5rem;
+    color: #333333;
+    margin-bottom: 40px;
+    text-align: center;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+}
+
+/* Card Row Grid Wrapper */
+.cards-wrapper {
+    display: flex;
+    gap: 40px;
+    max-width: 1100px;
+    width: 100%;
+    justify-content: center;
+}
+
+/* Card Container Design */
+.menu-panel {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px 20px;
+    width: 280px;
+    height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+}
+
+/* Themed Border Overlays */
+.panel-photobooth { border: 4px dashed #ffecb3; }
+.panel-game { border: 4px dashed #f8bbd0; }
+.panel-letters { border: 4px dashed #b2dfdb; }
+
+/* Icon Animation Layers */
+.panel-emoji {
+    font-size: 5.5rem;
+    margin-bottom: 20px;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.05));
+}
+.panel-title {
+    font-size: 2.6rem;
+    color: #444444;
+    font-weight: normal;
+    transition: color 0.3s ease;
+}
+
+/* Dynamic Card Hover Effects */
+.menu-panel:hover {
+    transform: translateY(-15px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+.panel-photobooth:hover { background-color: #fffde7; }
+.panel-game:hover { background-color: #fff0f5; }
+.panel-letters:hover { background-color: #e0f7fa; }
+
+.menu-panel:hover .panel-emoji {
+    transform: scale(1.25) rotate(12deg);
+}
+.menu-panel:hover .panel-title {
+    color: #000000;
+}
+
+/* Floating Background Objects */
+.heart-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+}
+.heart {
+    position: absolute;
+    bottom: -50px;
+    font-size: 24px;
+    user-select: none;
+    animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+}
+.photobooth-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s;
+    z-index: 30;
+    background: #ffffff;
+    padding: 20px;
+}
+.photobooth-screen.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.booth-title {
+    font-size: 3.5rem;
+    color: #333333;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.booth-container {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+    max-width: 900px;
+    width: 100%;
+    justify-content: center;
+}
+
+/* Video Live Feed Container Window */
+.booth-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+.video-wrapper {
+    position: relative;
+    width: 400px;
+    height: 300px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 4px dashed #ff4081;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+#webcam {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* Flips webcam for a standard mirror experience */
+    filter: contrast(1.05) saturate(0.95) sepia(0.15); /* Soft built-in warm vintage preset tint */
+}
+
+/* Giant Flash Countdown Overlay numbers */
+.countdown-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7rem;
+    color: #ffffff;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+}
+.countdown-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Control Interactive Triggers styles */
+.snap-btn {
+    font-family: 'Gochi Hand', cursive, sans-serif;
+    font-size: 1.8rem;
+    background: #ffffff;
+    color: #333333;
+    border: 3px dashed #ff4081;
+    padding: 10px 35px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.snap-btn:hover {
+    transform: scale(1.05);
+    background: #fff0f5;
+}
+
+/* Right Filter Choice Selector Stack block */
+.booth-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 10px;
+}
+.control-label {
+    font-size: 2.2rem;
+    color: #555555;
+    margin-bottom: 15px;
+}
+.gradient-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.grad-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 20px;
+    background: #ffffff;
+    border: 3px solid #f0f0f0;
+    border-radius: 16px;
+    cursor: pointer;
+    width: 240px;
+    transition: all 0.2s ease;
+    font-size: 1.6rem;
+    color: #444444;
+}
+.grad-card:hover {
+    border-color: #ffeb3b;
+    transform: translateX(5px);
+}
+.grad-card.active {
+    border-color: #ff4081;
+    background: #fff0f5;
+}
+.grad-preview {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Dynamic Gradient Grids Preview Maps colors */
+.preview-black-red { background: linear-gradient(135deg, #111111, #ff3333); }
+.preview-pink-yellow { background: linear-gradient(135deg, #ff8da1, #ffee55); }
+.preview-blue-green { background: linear-gradient(135deg, #4dd0e1, #81c784); }
+</style>
+
+<script>
+const heartContainer = document.getElementById('heartContainer');
+const activityBtn = document.getElementById('activityBtn');
+const backToLandingBtn = document.getElementById('backToLandingBtn');
+const landingScreen = document.getElementById('landingScreen');
+const activityMenu = document.getElementById('activityMenu');
+
+// Photobooth Specific Nodes
+const photoboothScreen = document.getElementById('photoboothScreen');
+const goToPhotobooth = document.getElementById('goToPhotobooth');
+const backToMenuBtn = document.getElementById('backToMenuBtn');
+const startCaptureBtn = document.getElementById('startCaptureBtn');
+const webcam = document.getElementById('webcam');
+const countdownOverlay = document.getElementById('countdownOverlay');
+const canvas = document.getElementById('processingCanvas');
+const ctx = canvas.getContext('2d');
+
+const hearts = ['🌸', '💛', '💗', '✨'];
+let cameraStream = null;
+
+// Background ambient heart particles loop
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    
+    const duration = Math.random() * 5 + 4;
+    heart.style.animationDuration = duration + 's';
+    heart.style.fontSize = Math.random() * 20 + 16 + 'px';
+
+    heartContainer.appendChild(heart);
+    setTimeout(() => { heart.remove(); }, duration * 1000);
+}
+setInterval(createHeart, 400);
+
+// Basic Navigation Routing Toggles
+activityBtn.addEventListener('click', () => {
+    landingScreen.classList.add('hide');
+    activityMenu.classList.add('show');
+});
+
+backToLandingBtn.addEventListener('click', () => {
+    activityMenu.classList.remove('show');
+    landingScreen.classList.remove('hide');
+});
+
+// Setup Gradient Radio Card Selector Highlights
+document.querySelectorAll('.grad-card').forEach(card => {
+    card.addEventListener('click', function() {
+        document.querySelectorAll('.grad-card').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        this.querySelector('input').checked = true;
+    });
+});
+
+// ROUTING: Open Photobooth and Start Camera
+goToPhotobooth.addEventListener('click', async () => {
+    activityMenu.classList.remove('show');
+    photoboothScreen.classList.add('show');
+    
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: 640, height: 480 } 
+        });
+        webcam.srcObject = cameraStream;
+    } catch (err) {
+        alert("Oops! Can't open webcam. Please allow camera access permissions! 😊");
+        console.error(err);
+    }
+});
+
+// ROUTING: Close Photobooth and Kill Camera Stream Feed
+backToMenuBtn.addEventListener('click', () => {
+    photoboothScreen.classList.remove('show');
+    activityMenu.classList.add('show');
+    
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+});
+
+// Placeholders for remaining features
+document.getElementById('goToGame').addEventListener('click', () => alert("Opening the Game area next!"));
+document.getElementById('goToLetters').addEventListener('click', () => alert("Opening the Letter writing panel next!"));
+
+// PHOTOBOOTH ALGORITHMS: Sequential Countdown Loop Capture
+async function runPhotoboothCapture() {
+    startCaptureBtn.disabled = true;
+    const capturedFrames = [];
+    const delay = ms => new Promise(res => setTimeout(res, ms));
+
+    // Loop to handle taking 4 separate pictures
+    for (let i = 0; i < 4; i++) {
+        countdownOverlay.classList.add('active');
+        
+        // Count down 3, 2, 1
+        for (let count = 3; count > 0; count--) {
+            countdownOverlay.innerText = count;
+            startCaptureBtn.innerText = `Snapping frame ${i+1}/4 in ${count}...`;
+            await delay(700);
+        }
+        
+        // Visual flash indication step
+        countdownOverlay.innerText = "📸 Flash!";
+        await delay(200);
+        countdownOverlay.classList.remove('active');
+
+        // Draw webcam frame onto working processor canvas
+        ctx.save();
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1); // Maintain mirror parity output image file
+        ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        // Convert canvas image into temporary memory map array
+        capturedFrames.push(canvas.toDataURL('image/png'));
+        await delay(500);
+    }
+
+    startCaptureBtn.innerText = "Processing Strip... ✨";
+    buildFinalPhotoStrip(capturedFrames);
+}
+
+// PHOTOBOOTH ALGORITHMS: Render Layout Stitches & Apply Filters
+function buildFinalPhotoStrip(imagesArray) {
+    const strip = document.createElement('canvas');
+    const sCtx = strip.getContext('2d');
+    
+    // Traditional Photobooth Strip Dimensions (Width: 360px, Height: 1160px)
+    strip.width = 360;
+    strip.height = 1160;
+
+    // Fetch user chosen gradient path values
+    const chosenGrad = document.querySelector('input[name="gradientSelect"]:checked').value;
+    const gradient = sCtx.createLinearGradient(0, 0, 0, strip.height);
+
+    if (chosenGrad === 'black-red') {
+        gradient.addColorStop(0, '#111111');
+        gradient.addColorStop(1, '#ff3333');
+    } else if (chosenGrad === 'pink-yellow') {
+        gradient.addColorStop(0, '#ff8da1');
+        gradient.addColorStop(1, '#ffee55');
+    } else if (chosenGrad === 'blue-green') {
+        gradient.addColorStop(0, '#4dd0e1');
+        gradient.addColorStop(1, '#81c784');
+    }
+
+    // Paint Custom Selected Frame Layout Border Background
+    sCtx.fillStyle = gradient;
+    sCtx.fillRect(0, 0, strip.width, strip.height);
+
+    // Render configuration loop variables 
+    const frameW = 300;
+    const frameH = 225;
+    const startX = 30;
+    const startY = 40;
+    const paddingGap = 35;
+
+    let imagesLoadedCount = 0;
+
+    imagesArray.forEach((sourceUrl, index) => {
+        const img = new Image();
+        img.src = sourceUrl;
+        img.onload = () => {
+            const currentY = startY + index * (frameH + paddingGap);
+            
+            // Draw original captured asset photo block frame
+            sCtx.drawImage(img, startX, currentY, frameW, frameH);
+
+            // Draw Vintage Filter Overlay Layer directly over each photo frame slot
+            sCtx.save();
+            sCtx.globalCompositeOperation = "color-burn";
+            sCtx.fillStyle = "rgba(140, 100, 50, 0.18)"; // Warm sepia vintage aging filter tone
+            sCtx.fillRect(startX, currentY, frameW, frameH);
+            sCtx.restore();
+
+            sCtx.save();
+            sCtx.globalCompositeOperation = "soft-light";
+            sCtx.fillStyle = "rgba(255, 255, 255, 0.05)"; // Delicate highlighting noise fade
+            sCtx.fillRect(startX, currentY, frameW, frameH);
+            sCtx.restore();
+
+            imagesLoadedCount++;
+            
+            // Trigger automatic asset saving once all 4 slots finish painting processing routines
+            if (imagesLoadedCount === 4) {
+                const finalDownloadUrl = strip.toDataURL('image/png');
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.download = `vm-spot-booth-${Date.now()}.png`;
+                downloadAnchor.href = finalDownloadUrl;
+                downloadAnchor.click();
+
+                // Reset action state triggers 
+                startCaptureBtn.disabled = false;
+                startCaptureBtn.innerText = "📸 Snap Strip";
+            }
+        };
+    });
+}
+
+startCaptureBtn.addEventListener('click', runPhotoboothCapture);
+</script>
+</body>
+</html>
